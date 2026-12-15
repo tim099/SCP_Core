@@ -27,6 +27,7 @@ namespace SCP.Core.Cmd
     public sealed class SCP_Cmd_Skill : SCP_Cmd
     {
         /// <summary>宿主在啟動時掛上（共用層不推導路徑）。沒掛 ⇒ exit 3。</summary>
+        public static Func<SCP_CmdArgs, SCP_CmdResult?>? ProjectCommand;
         public static Func<SCP_SkillRoots>? RootsProvider { get; set; }
 
         public override string Name => "skill";
@@ -60,6 +61,10 @@ namespace SCP.Core.Cmd
 
             string aOp = iArgs.Get("op").Trim();
             string aName = iArgs.Get("name").Trim();
+            if (aName.Length > 0 && (aName.Contains("/") || aName.Contains("\\") || !SCP_SkillSource.IsSkillName(aName)))
+                return SCP_CmdResult.Fail(2, "無效 Skill 名稱");
+            var projectResult = ProjectCommand?.Invoke(iArgs);
+            if (projectResult != null) return projectResult;
             switch (aOp)
             {
                 case "show": return Show(aRoots, aName);
@@ -80,10 +85,10 @@ namespace SCP.Core.Cmd
 
         // ── show ─────────────────────────────────────────────────
 
-        static SCP_CmdResult Show(SCP_SkillRoots iRoots, string iName)
+        public static SCP_CmdResult Show(SCP_SkillRoots iRoots, string iName, IReadOnlyList<SCP.Core.Docs.SCP_DocRoot>? docs = null)
         {
             if (iName.Length == 0) return SCP_CmdResult.Fail(2, "✗ op=show 要 `--arg name=<skill 名>`（清單：" + SCP_CmdRegistry.Invoke("skill") + "）");
-            if (!SCP_SkillContent.TryCompose(iRoots.SkillsRoot, iName, out List<SCP_SkillPart> aParts, out List<string> aErrors, out List<string> aWarnings))
+            if (!SCP_SkillContent.TryCompose(iRoots.SkillsRoot, iName, out List<SCP_SkillPart> aParts, out List<string> aErrors, out List<string> aWarnings, docs))
             {
                 // ⛔ 一個字的內容都不給：照著半份說明做事比沒有說明更糟
                 var aFail = SCP_CmdResult.Fail(2, $"✗ skill `{iName}` 的內容組不出來（{aErrors.Count} 格）—— **這次沒有印任何內容，不要憑印象照做**");

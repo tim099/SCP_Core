@@ -101,7 +101,7 @@ namespace SCP.Core.Skills
                 foreach (string aDir in aDirs)
                 {
                     string aName = Path.GetFileName(aDir);
-                    if (aKnown.Contains(aName)) continue;
+                    if (aKnown.Contains(aName) || File.Exists(Path.Combine(aDir, ".senate-project"))) continue;
                     // 三分：**我的**殘留／**別套**裝的／沒人認領。
                     // ⚠ 併成兩類的代價不是難看，是「移除殘留」那顆鈕會刪掉別套系統的資產。
                     bool aMine = File.Exists(Path.Combine(aDir, SCP_SkillSource.MarkerFileName));
@@ -202,6 +202,11 @@ namespace SCP.Core.Skills
                 return aRes;
             }
             string aDstDir = iTarget.SkillDir(iProjectRoot, iSkill);
+            if (File.Exists(Path.Combine(aDstDir, ".senate-project")))
+            {
+                aRes.Message = "已由專案管理的同名入口，未覆寫：" + iSkill;
+                return aRes;
+            }
 
             try
             {

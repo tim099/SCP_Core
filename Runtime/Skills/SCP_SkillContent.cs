@@ -37,7 +37,7 @@ namespace SCP.Core.Skills
         /// 呼叫端要印出來（⛔ 不吞），但不擋（TASK-0999：Sirius 一份證據 README 撞名，以前讓所有人的所有 skill 一個字都印不出來）。
         /// 跟這個 skill 有關的照舊整份失敗：用到的名字撞名 ⇒ 列出每一份的全名＋路徑（docs: 改寫成全名就解開）；用到的找不到 ⇒ 附上不存在的根（可能就是原因）。
         /// </summary>
-        public static bool TryCompose(string iSkillsRoot, string iSkill, out List<SCP_SkillPart> oParts, out List<string> oErrors, out List<string> oWarnings)
+        public static bool TryCompose(string iSkillsRoot, string iSkill, out List<SCP_SkillPart> oParts, out List<string> oErrors, out List<string> oWarnings, IReadOnlyList<SCP_DocRoot>? roots = null)
         {
             oParts = new List<SCP_SkillPart>();
             oErrors = new List<string>();
@@ -49,7 +49,7 @@ namespace SCP.Core.Skills
             if (aRefs == null) { oErrors.Add($"`{iSkill}` 沒有宣告 `docs:` —— 它是鏡像模式的舊形狀，內容就在安裝出去的 SKILL.md 裡"); return false; }
             if (aRefs.Count == 0) { oErrors.Add($"`{iSkill}` 的 `docs:` 是空的 —— 宣告了零份文件"); return false; }
 
-            if (!SCP_DocStore.TryList(out List<SCP_DocEntry> aEntries, out List<SCP_DocProblem> aProblems, out string aListError))
+            if (!SCP_DocStore.TryList(out List<SCP_DocEntry> aEntries, out List<SCP_DocProblem> aProblems, out string aListError, roots))
             {
                 oErrors.Add("文件庫查不了：" + aListError);
                 return false;

@@ -23,6 +23,8 @@ namespace SCP.Core.Paths
         public readonly string Name;
         public readonly string Root;
         public readonly string Docs;
+        public string State = "active";
+        public string Skills = "";
         public SCP_ProjectLink(string iName, string iRoot, string iDocs) { Name = iName; Root = iRoot; Docs = iDocs; }
     }
 

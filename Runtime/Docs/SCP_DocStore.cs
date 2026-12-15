@@ -81,12 +81,12 @@ namespace SCP.Core.Docs
         }
 
         /// <summary>同上，問題分種類（撞名／根不存在）—— 呼叫端照自己用到的名字判斷要不要擋（TASK-0999）。</summary>
-        public static bool TryList(out List<SCP_DocEntry> oEntries, out List<SCP_DocProblem> oProblems, out string oError)
+        public static bool TryList(out List<SCP_DocEntry> oEntries, out List<SCP_DocProblem> oProblems, out string oError, IReadOnlyList<SCP_DocRoot>? roots = null)
         {
             oEntries = new List<SCP_DocEntry>();
             oProblems = new List<SCP_DocProblem>();
             oError = "";
-            IReadOnlyList<SCP_DocRoot>? aRoots = RootsProvider?.Invoke();
+            IReadOnlyList<SCP_DocRoot>? aRoots = roots ?? RootsProvider?.Invoke();
             if (aRoots == null || aRoots.Count == 0)
             {
                 oError = "這個宿主沒有裝上文件根（SCP_DocStore.RootsProvider）—— 查不到不代表沒有文件";

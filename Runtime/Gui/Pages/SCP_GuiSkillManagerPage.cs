@@ -40,8 +40,11 @@ namespace SCP.Core.Gui
 
         // ── 主體 ──────────────────────────────────────────────────
 
+        public static Func<SCP_Ui, bool>? ProjectPanel;
+
         protected override void DrawContent(SCP_Ui g)
         {
+            if (ProjectPanel?.Invoke(g) == true) return;
             DrawSource(g);
             g.Separator();
 

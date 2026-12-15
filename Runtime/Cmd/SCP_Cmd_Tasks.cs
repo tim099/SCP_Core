@@ -320,6 +320,14 @@ namespace SCP.Core.Cmd
             oResult.AddValue("project", iProject.project);
             oResult.AddValue("project_root", aProjRoot);     // 空 ＝ 沒標專案、沒綁、或路徑不存在（摘要那一行說是哪一種）
             oResult.AddValue("project_docs", aProjDocs);
+            var link = SCP_ProjectLinks.Find(iProject.project);
+            if (link != null && link.Skills.Length > 0)
+            {
+                int count = SCP.Core.Skills.SCP_SkillSource.Discover(link.Skills).Count;
+                oResult.AddValue("project_skills", count.ToString());
+                oResult.AddValue("project_state", link.State);
+                oResult.Lines.Add($"  ↳ {link.State} · {count} 個 Skills · senate cmd project --arg op=skills --arg \"project={link.Name}\"");
+            }
         }
 
         static void AppendWarnings(SCP_CmdResult oResult, List<string> iWarnings)

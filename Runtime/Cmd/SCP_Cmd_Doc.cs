@@ -31,9 +31,13 @@ namespace SCP.Core.Cmd
             new SCP_CmdArgSpec("limit", "op=search：最多印幾筆命中（全部命中數照樣印）", iDefault: "50"),
         };
 
+        public static System.Func<string,SCP_DocRoot[]>? ProjectDocs;
         public override SCP_CmdResult Execute(SCP_CmdArgs iArgs)
         {
-            if (!SCP_DocStore.TryList(out List<SCP_DocEntry> aEntries, out List<SCP_DocProblem> aProblemList, out string aError))
+            var label = iArgs.Get("name").Split('/')[0];
+            var roots = iArgs.Get("op")=="show" && iArgs.Get("name").Contains("/") ? ProjectDocs?.Invoke(label) : null;
+            if (!SCP_DocStore.TryList(out List<SCP_DocEntry> aEntries, out List<SCP_DocProblem> aProblemList, out string aError,
+                roots != null && roots.Length > 0 ? roots : null))
                 return SCP_CmdResult.Fail(3, "✗ " + aError);
             List<string> aProblems = aProblemList.ConvertAll(p => p.Text);
 
